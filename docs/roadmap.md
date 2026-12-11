@@ -7,7 +7,7 @@ the big-picture page links from there). P = preparation.
 | Id | What | Where | Status |
 |---|---|---|---|
 | P0 | This repository: client, config, CI, docs | here | done 2026-12-11 |
-| P1 | Scoped AI token (+ peer-network check) and the first exports: `solves`, `shelf`, `wishes`, `lends` (`market` later) | MSP | in progress (branch `ai-exports`) |
+| P1 | Scoped AI token (+ peer-network check) and the first exports: `solves`, `shelf`, `wishes`, `lends` (`market` later) | MSP | done 2026-12-11 (MSP #756; token + CIDR still to set on lily, P3) |
 | P2 | `msp-ai` slice on lily, the private `internal: true` network shared with MSP's web (D7), Infisical project, own internal API token | lily.srv | designed 2026-12-11 (lily.srv `docs/msp-ai-plan.md`, D120); deployed with P3 |
 | P3 | Image build in CI → GHCR, deploy of a nightly job container on lily | here + lily.srv | proposed |
 | P4 | Logging in MSP of what players were shown and picked (Picker, look-alikes, Home), search queries and clicks | MSP | proposed |
