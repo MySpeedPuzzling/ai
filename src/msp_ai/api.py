@@ -52,6 +52,7 @@ class InternalApi:
         retries: int = 4,
         sleep: Callable[[float], None] = time.sleep,
         timeout: float = 120.0,
+        extra_headers: dict[str, str] | None = None,
     ) -> None:
         self._token = token
         self._retries = retries
@@ -60,7 +61,7 @@ class InternalApi:
             base_url=base_url.rstrip("/"),
             transport=transport,
             timeout=timeout,
-            headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+            headers={"User-Agent": USER_AGENT, "Accept": "application/json", **(extra_headers or {})},
         )
 
     def close(self) -> None:

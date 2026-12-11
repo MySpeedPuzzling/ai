@@ -6,13 +6,17 @@ import argparse
 import logging
 import sys
 
+import httpx
+
 from . import __version__
+from .api import InternalApi
 from .config import Settings, TokenMissing
 
 
 def _check(settings: Settings) -> int:
     print(f"msp-ai {__version__}")
     print(f"base url   {settings.base_url}")
+    print(f"forwarded  {settings.forwarded_host or '-'}")
     print(f"home       {settings.home}")
     try:
         settings.token()
@@ -23,18 +27,48 @@ def _check(settings: Settings) -> int:
     return 0
 
 
+def _probe(settings: Settings) -> int:
+    """Network path only, no token: an export without credentials must answer 401 (not 301/400/404)."""
+    response = httpx.get(
+        f"{settings.base_url}/internal-api/ai/exports/solves",
+        headers=settings.forwarded_headers,
+        timeout=10,
+        follow_redirects=False,
+    )
+    print(f"probe {settings.base_url} -> HTTP {response.status_code}")
+    return 0 if response.status_code == 401 else 1
+
+
+def _api(settings: Settings) -> InternalApi:
+    return InternalApi(settings.base_url, settings.token, extra_headers=settings.forwarded_headers, timeout=900.0)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="msp-ai")
     parser.add_argument("-v", "--verbose", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("check", help="show settings and whether the internal API token is available (never its value)")
+    sub.add_parser("probe", help="unauthenticated request to an export: expects HTTP 401 (network path check)")
+    sub.add_parser("export-check", help="pull every export, count records, compare with the previous run")
     args = parser.parse_args(argv)
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
     )
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     settings = Settings.from_env()
     if args.command == "check":
         return _check(settings)
+    if args.command == "probe":
+        return _probe(settings)
+    if args.command == "export-check":
+        from .jobs import export_check
+
+        api = _api(settings)
+        try:
+            export_check.run(api, settings.state_dir / "export-counts.json")
+        finally:
+            api.close()
+        return 0
     return 2
 
 
