@@ -30,3 +30,15 @@ days), memory peak 41 GB of 130 GB; disk I/O peaks at 97 % in bursts around the 
 Every job names its baseline (popularity, the current rule, last value) and metric, and is measured on held-out
 data before MSP shows anything from it. Small classical models on our own labels; no training or fine-tuning of
 big models unless a test set shows a gap only that closes.
+
+## D7 - Never exposed to the internet; internal network only (2026-12-11)
+Nothing of this repository is reachable from outside: no Traefik router, no published port, no public hostname.
+- **On lily** every container sits only on a private Docker network shared with MSP's `web` containers
+  (`internal: true` for the runtime network). Jobs call MSP's internal API there, directly on the web containers,
+  not through the public URL; MSP calls the query encoder there. Nothing else can reach either.
+- **No internet at runtime.** Models and dependencies are baked into the image at build time (CI), so a running
+  container needs no outbound access either.
+- **The Mac** (GPU jobs, like the image pipeline today) listens on nothing; it only makes outbound HTTPS calls to
+  MSP's internal API with the token. A job that must not leave lily's private network runs on lily.
+- The intake endpoints still require the token on the internal network too: the network is one guard, the token
+  the second.

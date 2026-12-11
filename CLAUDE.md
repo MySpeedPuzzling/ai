@@ -23,6 +23,9 @@ how this repo talks to MySpeedPuzzling (MSP).
 6. **A model ships only after it beats a simple baseline offline** on held-out data (popularity, last week's
    value, the current rule). Every job states its baseline and metric in the journal.
 7. **A language model never computes facts.** Code computes; a model may only word what code gave it.
+8. **Never exposed to the internet** (D7): no router, no published port, no public hostname. On lily only the
+   private Docker network shared with MSP's web containers (runtime network `internal: true`); jobs call MSP there,
+   MSP calls the encoder there. Models are baked into images - no internet at runtime. The Mac only calls out.
 
 ## Secrets
 - The internal API token is never printed, echoed, logged, written or put on a command line.

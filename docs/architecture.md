@@ -21,7 +21,7 @@ pgvector, match scores, swap pairs, notification ranks, triage scores) and reads
 blocklists and canary tests apply in MSP as everywhere. If this repository is down, MSP shows the last results.
 
 **2. A live call (only where unavoidable).** Word search must turn a typed sentence into a vector while the player
-waits. MSP calls the query encoder on lily's internal network with a ~1 s timeout, caches repeated queries, and falls
+waits. MSP calls the query encoder on lily's private Docker network with a ~1 s timeout, caches repeated queries, and falls
 back to name search on any error. Nothing else is live for now.
 
 ## Exports (MSP → here)
@@ -38,6 +38,16 @@ back to name search on any error. Nothing else is live for now.
 
 - `POST /internal-api/ai/results/{name}` with `{"records": [...]}`, in batches; every record names the model
   version that produced it. MSP replaces a model's previous results only after a run's last batch arrived.
+
+## Network (D7)
+
+- Nothing listens on a public interface: no Traefik router, no published port, no hostname.
+- On lily, this repository's containers and MSP's `web` containers share one private Docker network; the runtime
+  network is `internal: true` (no internet). Jobs reach the internal API on the web containers directly (base URL
+  set by lily.srv, e.g. `http://web`), MSP reaches the encoder as `http://msp-ai-encoder:8000`.
+- Models and dependencies come with the image (built in CI), so nothing is downloaded at runtime.
+- The Mac only makes outbound HTTPS calls to `https://myspeedpuzzling.com/internal-api/…`, as the image pipeline does.
+- The token is required on the internal network too.
 
 ## Where it runs
 

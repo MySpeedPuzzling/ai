@@ -8,7 +8,7 @@ the big-picture page links from there). P = preparation.
 |---|---|---|---|
 | P0 | This repository: client, config, CI, docs | here | done 2026-12-11 |
 | P1 | First exports: `solves`, `shelf`, `wishes`, `lends`, `market` | MSP | proposed |
-| P2 | `msp-ai` slice on lily (CPU, memory, I/O caps, monitoring) + Infisical project + own internal API token | lily.srv | proposed |
+| P2 | `msp-ai` slice on lily (CPU, memory, I/O caps, monitoring), the private `internal: true` network shared with MSP's web (D7), Infisical project, own internal API token | lily.srv | proposed |
 | P3 | Image build in CI → GHCR, deploy of a nightly job container on lily | here + lily.srv | proposed |
 | P4 | Logging in MSP of what players were shown and picked (Picker, look-alikes, Home), search queries and clicks | MSP | proposed |
 | P5 | The data gaps: open to swaps, stopwatch ↔ result, listing date on sales, push opens, "didn't enjoy it", enjoyment ★ (AI-90…95) | MSP | proposed |
