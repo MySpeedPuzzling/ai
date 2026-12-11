@@ -48,6 +48,12 @@ back to name search on any error. Nothing else is live for now.
 - Models and dependencies come with the image (built in CI), so nothing is downloaded at runtime.
 - The Mac only makes outbound HTTPS calls to `https://myspeedpuzzling.com/internal-api/…`, as the image pipeline does.
 - The token is required on the internal network too.
+- **Calls on the private network skip Traefik**: they appear in no access log or Traefik metric, and CrowdSec and the
+  bot-blocker never see them (a nightly export cannot be rate-limited as a bot). MSP itself still sees them (Sentry
+  for errors, Tempo when sampled, its app logs). For visibility each job logs one line per run (export, records,
+  seconds, result) and MSP logs one line per export call into its own non-Sentry channel.
+- A direct call must look like a proxied one: `Host: myspeedpuzzling.com`, and MSP must trust the private network as
+  a proxy for `X-Forwarded-Proto: https` - otherwise trusted hosts / the HTTPS redirect answer 400 or 301 (check in P2).
 
 ## Where it runs
 
