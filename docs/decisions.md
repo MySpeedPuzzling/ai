@@ -1,0 +1,32 @@
+# Decisions
+
+## D1 - A separate public repository, in Python (2026-12-11)
+Training and scoring live here, not in the MSP repository. MSP's toolchain, CI and rules are built for PHP and
+Symfony; this work needs Python (implicit, LightGBM, OR-Tools, ONNX), its own image and its own deploy into lily's
+capped slice. Own CLAUDE.md, journal and Infisical project. Public like every MySpeedPuzzling repository.
+
+## D2 - MSP data only through the internal API (2026-12-11)
+Reads through export endpoints, writes through intake endpoints. No database credentials here. Privacy rules stay in
+PHP, covered by MSP's tests and canaries, and the contract is explicit and versioned. Considered: a read-only
+database role on views (cheaper to start, but it puts MSP's privacy rules and database access into a second
+codebase) and a nightly training copy of the database (6-12 GB, one more Postgres to run; not worth it at a 9.5 GB
+database). The role on views stays the fallback if an export ever gets too heavy.
+
+## D3 - Nothing derived from players' data in git (2026-12-11)
+No exports, evaluation sets with real rows, trained weights or vectors - they are personal data. They live under
+`MSP_AI_HOME` on private storage. Guarded by `.gitignore` and `tests/test_repository_hygiene.py`.
+
+## D4 - Push results; MSP never blocks on this repository (2026-12-11)
+Batch results are pushed into MSP's own tables and read there. The only live call is the query encoder, with a
+~1 s timeout and a fallback to name search, so a broken or retrained model never takes a page down.
+
+## D5 - At most half of lily, the site always wins (2026-12-11)
+Everything of this repository on lily runs in the `msp-ai` systemd slice: `CPUQuota=800%` (8 of 16 threads), a
+memory cap (~24 GB), low CPU and I/O weight, heavy batch outside 00:00-04:00 UTC. Prometheus, 30 days to
+2026-12-11: the server averages 16 % CPU (p99 19 %, 5-min), was over 50 % for 4 minutes in 30 days (maintenance
+days), memory peak 41 GB of 130 GB; disk I/O peaks at 97 % in bursts around the backups.
+
+## D6 - A model ships only after beating a baseline offline (2026-12-11)
+Every job names its baseline (popularity, the current rule, last value) and metric, and is measured on held-out
+data before MSP shows anything from it. Small classical models on our own labels; no training or fine-tuning of
+big models unless a test set shows a gap only that closes.

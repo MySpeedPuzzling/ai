@@ -1,0 +1,24 @@
+# Nothing derived from players' data is ever committed (docs/decisions.md D3).
+/data/
+/artifacts/
+/models/
+*.parquet
+*.ndjson
+*.ndjson.gz
+*.csv
+*.npy
+*.npz
+*.pkl
+*.joblib
+*.safetensors
+*.onnx
+*.bin
+.env
+.env.*
+# Python / tooling
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
