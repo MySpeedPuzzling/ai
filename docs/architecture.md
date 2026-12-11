@@ -39,21 +39,36 @@ back to name search on any error. Nothing else is live for now.
 - `POST /internal-api/ai/results/{name}` with `{"records": [...]}`, in batches; every record names the model
   version that produced it. MSP replaces a model's previous results only after a run's last batch arrived.
 
-## Network (D7)
+## Network and service-to-service practice (D7, D8)
 
-- Nothing listens on a public interface: no Traefik router, no published port, no hostname.
-- On lily, this repository's containers and MSP's `web` containers share one private Docker network; the runtime
-  network is `internal: true` (no internet). Jobs reach the internal API on the web containers directly (base URL
-  set by lily.srv, e.g. `http://web`), MSP reaches the encoder as `http://msp-ai-encoder:8000`.
-- Models and dependencies come with the image (built in CI), so nothing is downloaded at runtime.
-- The Mac only makes outbound HTTPS calls to `https://myspeedpuzzling.com/internal-api/…`, as the image pipeline does.
-- The token is required on the internal network too.
-- **Calls on the private network skip Traefik**: they appear in no access log or Traefik metric, and CrowdSec and the
-  bot-blocker never see them (a nightly export cannot be rate-limited as a bot). MSP itself still sees them (Sentry
-  for errors, Tempo when sampled, its app logs). For visibility each job logs one line per run (export, records,
-  seconds, result) and MSP logs one line per export call into its own non-Sentry channel.
-- A direct call must look like a proxied one: `Host: myspeedpuzzling.com`, and MSP must trust the private network as
-  a proxy for `X-Forwarded-Proto: https` - otherwise trusted hosts / the HTTPS redirect answer 400 or 301 (check in P2).
+**Routing - direct on a private network, never through Traefik.** lily's precedent: MSP's web calls its `online-cv`
+worker directly (`http://online-cv:8000`). Traefik has one global access log and CrowdSec reads it, so internal
+traffic stays out of it.
+- MSP → the encoder: direct, ~1 s timeout, cached, fallback to name search.
+- Jobs → MSP: direct to MSP's web service. Web runs blue-green (2 replicas), so a call may hit a container that is
+  stopping: the client retries transport errors and 5xx, an export is all-or-nothing and restarts, and intake is
+  idempotent (run id + batch number; MSP switches to a run's results only after its last batch).
+- `maintenance.sh quiesce` pauses this repository's timers like MSP's cron and consumers.
+
+**Isolation.** A dedicated `msp-ai` Docker network with `internal: true` (no internet, no host port); only this
+repository's containers and MSP's web containers join it. Not on the `traefik` network, not on MSP's `internal`
+bridge (that one routes to the internet). Prometheus reaches the containers over the existing `monitoring` network.
+Models and dependencies are baked into the images in CI - nothing is downloaded at runtime. The Mac listens on
+nothing and only calls out to `https://myspeedpuzzling.com/internal-api/…`, as the image pipeline does.
+
+**Least privilege.** This repository has its own internal API token, valid only for `/internal-api/ai/*`, kept in
+Infisical and rotatable alone; the Mac pipeline keeps its own. (MSP gets per-client tokens with scopes in P1.) Intake
+has a maximum batch and request size and validates every record, so a bad model can only write wrong scores.
+
+**Observability without access logs.** Calls on the private network appear in no Traefik log or metric. Instead:
+- every job writes one Prometheus result per run (records, seconds, success, model version) through node_exporter's
+  textfile collector; alerts when a job has not succeeded for 36 h and when the slice hits its CPU or memory limit;
+- the encoder serves `/metrics` (requests, latency, errors); MSP counts its fallbacks to name search;
+- MSP logs one line per export call into its own non-Sentry channel (counted in Loki); errors reach Sentry as usual.
+
+**Proxied-looking requests.** Direct calls send `Host: myspeedpuzzling.com` and `X-Forwarded-Proto: https`; MSP's web
+already trusts private subnets as proxies (`TRUSTED_PROXIES=PRIVATE_SUBNETS`), so URLs and redirects behave. P2 adds
+a check that an export answers 200, not 301 or 400.
 
 ## Where it runs
 

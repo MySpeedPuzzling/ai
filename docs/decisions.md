@@ -42,3 +42,9 @@ Nothing of this repository is reachable from outside: no Traefik router, no publ
   MSP's internal API with the token. A job that must not leave lily's private network runs on lily.
 - The intake endpoints still require the token on the internal network too: the network is one guard, the token
   the second.
+
+## D8 - Service-to-service practice on lily (2026-12-11, proposed)
+Direct calls on a dedicated `internal: true` network (not an internal Traefik entrypoint: its one access log feeds
+CrowdSec), retries + all-or-nothing exports + idempotent intake for blue-green deploys, a token of its own scoped to
+`/internal-api/ai/*`, per-run Prometheus results through the textfile collector plus alerts, proxied-looking headers.
+Details in `architecture.md` "Network and service-to-service practice".
