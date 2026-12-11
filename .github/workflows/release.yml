@@ -1,0 +1,35 @@
+# Release: build+push this app's image, then trigger its deploy (lily.srv: apps/msp-ai, D120).
+#
+# This app's deploy.sh + compose live in the infra repo (apps/msp-ai). This workflow does NOT deploy directly (no SSH):
+# it builds+pushes the ghcr image and triggers the deploy via the shared reusable workflow, which HMAC-POSTs
+# https://deploy.lily.srv.thedevs.cz/hooks/msp-ai. Generated from lily.srv deploy/add-app.sh's template.
+#
+# Requires GH secret DEPLOY_WEBHOOK_SECRET (per-app HMAC key). Passed EXPLICITLY (not `secrets: inherit` - inherit does
+# not cross owners, and the shared CI repo is a different owner); GITHUB_TOKEN is provided automatically.
+
+name: Release
+
+# push to main ONLY - public repo, so never pull_request_target / untrusted PR code.
+on:
+    push:
+        branches:
+            - main
+
+permissions:
+    contents: read
+    packages: write
+    statuses: read        # read the deploy commit status (await_deploy)
+
+jobs:
+    ship:
+        uses: TheDevs-cz/ci/.github/workflows/_ship.yml@v1
+        secrets:
+            DEPLOY_WEBHOOK_SECRET: ${{ secrets.DEPLOY_WEBHOOK_SECRET }}
+        with:
+            app: msp-ai
+            image: ghcr.io/myspeedpuzzling/ai
+            deploy_host: lily.srv.thedevs.cz
+            # false until the box has this repo's checks token (lily.srv add-app.sh step 7: a fine-grained PAT with
+            # Commit statuses read+write on this repo only, in /srv/deploy/checks.env). The deploy runs either way.
+            await_deploy: false
+            deploy_sha: true     # deploy the exact immutable image just built
