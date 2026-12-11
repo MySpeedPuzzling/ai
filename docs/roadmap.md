@@ -8,8 +8,8 @@ the big-picture page links from there). P = preparation.
 |---|---|---|---|
 | P0 | This repository: client, config, CI, docs | here | done 2026-12-11 |
 | P1 | Scoped AI token (+ peer-network check) and the first exports: `solves`, `shelf`, `wishes`, `lends` (`market` later) | MSP | done 2026-12-11 (MSP #756; token + CIDR still to set on lily, P3) |
-| P2 | `msp-ai` slice on lily, the private `internal: true` network shared with MSP's web (D7), Infisical project, own internal API token | lily.srv | designed 2026-12-11 (lily.srv `docs/msp-ai-plan.md`, D120); deployed with P3 |
-| P3 | Image build in CI → GHCR, deploy of a nightly job container on lily | here + lily.srv | proposed |
+| P2 | `mspai.slice` (800 % / 24 GB, proven by a 16-thread burn), network `msp-ai` (internal), Infisical project `msp-ai`, scoped token + CIDR | lily.srv | done 2026-12-11 (lily.srv D120, journal) |
+| P3 | Image build in CI → GHCR, deploy on lily, nightly `export-check` (07:20 Prague) | here + lily.srv | done 2026-12-11 - first run: all 4 exports, 11 s |
 | P4 | Logging in MSP of what players were shown and picked (Picker, look-alikes, Home), search queries and clicks | MSP | proposed |
 | P5 | The data gaps: open to swaps, stopwatch ↔ result, listing date on sales, push opens, "didn't enjoy it", enjoyment ★ (AI-90…95) | MSP | proposed |
 | P6 | Evaluation sets: held-out "kept / re-solved" for taste, judged queries for search | here (code) + private storage (data) | proposed |

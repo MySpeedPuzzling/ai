@@ -14,3 +14,24 @@
   `docs/features/insights/ai-opportunities/04-servers-and-benchmarks.md`.
 - Skeleton: API client (NDJSON exports, batched results, retries, token per request), settings, `msp-ai check`,
   tests including the repository-hygiene guard, CI (ruff + pytest).
+
+## 2026-12-11 - live on lily (P2 + P3)
+
+- **Slice** `mspai.slice`: `CPUQuota=800%`, `MemoryMax=24G`, `CPUWeight=20`. A 16-thread burn inside it measured exactly
+  800 % (178 throttled periods in 10 s). The deploy refuses to run if the slice is not loaded with its quota.
+- **Network** `msp-ai`: `internal: true`, 10.200.120.0/24, members: the jobs and MSP's web (alias `msp-web`).
+- **Token**: minted on the box, never printed; MSP accepts it only for `/internal-api/ai/*` and only from the subnet.
+  Rehearsed on the sandbox first: no token 401, token 200, token on another endpoint 401, token through Traefik from
+  the internet 401 ("not accepted from this address"), no internet from the network.
+- **First production run of `export-check`** (no records kept, counts only):
+
+  | Export | Records | Seconds |
+  |---|---|---|
+  | solves | 704,270 | 8.9 |
+  | shelf | 118,089 | 1.1 |
+  | wishes | 10,970 | 0.1 |
+  | lends | 7,874 | 0.1 |
+
+  11 s in all, including the container start. Nightly at 07:20 Prague through `lily-cron-run` (metric + alert on failure).
+- Lessons: the deploy executor is sandboxed (`ProtectSystem=full`) - host files such as the slice go through the
+  reconciler's class-C rows; `docker compose run` without `</dev/null` swallows the rest of a script fed on stdin.
