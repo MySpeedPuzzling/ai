@@ -30,9 +30,13 @@ back to name search on any error. Nothing else is live for now.
 - An export is designed in MSP: it carries only what training needs, already filtered by MSP's rules (no e-mails,
   chats, custom field values; private players and hidden or secret puzzles as MSP's rules say). Its fields are
   listed in MSP's `docs/features/internal-api.md`.
-- An export is read whole each run (at our size - ~630k solves ≈ 50 MB - that is cheaper than incremental sync).
-  An optional `since` parameter can come later.
-- Planned first exports: `solves`, `shelf`, `wishes`, `lends`, `market` (roadmap P1).
+- An export is read whole each run. Measured on the dev database (MSP PR #756): `solves` 701k records ≈ 190 MB of
+  NDJSON in ~6 s of database reads, `shelf` 117k, `wishes` 11k, `lends` 8k. On the private network that is cheaper
+  than incremental sync; gzip or a `since` cursor can come later. Exports take no query parameters (400).
+- All or nothing: a failure mid-stream ends with the line `#export-failed` (the client raises `ExportFailed`); a PHP
+  fatal error can end the stream without it, so a job also checks its record count against the previous run.
+- First exports (P1, MSP PR #756): `solves`, `shelf`, `wishes`, `lends` - fields in MSP's `docs/features/internal-api.md`
+  "AI exports". `market` later.
 
 ## Results (here → MSP)
 

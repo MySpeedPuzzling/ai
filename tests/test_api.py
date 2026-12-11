@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from msp_ai.api import InternalApi, Unauthorized
+from msp_ai.api import ExportFailed, InternalApi, Unauthorized
 
 
 def _api(handler, **kwargs) -> InternalApi:
@@ -54,3 +54,19 @@ def test_retries_end():
 
     with pytest.raises(Exception, match="503"):
         _api(handler, retries=2).get_json("/x")
+
+
+def test_a_failed_export_raises():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content='{"playerId": "a"}\n#export-failed\n')
+
+    with pytest.raises(ExportFailed):
+        list(_api(handler).stream_export("solves"))
+
+
+def test_a_cut_off_last_line_raises():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content='{"playerId": "a"}\n{"playerId": "b", "puz')
+
+    with pytest.raises(ExportFailed):
+        list(_api(handler).stream_export("solves"))

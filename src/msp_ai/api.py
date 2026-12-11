@@ -35,6 +35,13 @@ class NotFound(ApiError):
     pass
 
 
+class ExportFailed(RuntimeError):
+    """MSP ended an export with its failure line, or the stream broke off - discard what was read and start again."""
+
+
+EXPORT_FAILED_LINE = "#export-failed"
+
+
 class InternalApi:
     def __init__(
         self,
@@ -102,25 +109,31 @@ class InternalApi:
             self._raise_for(response)
             return response.json()
 
-    def stream_export(self, name: str, params: dict[str, Any] | None = None) -> Iterator[dict[str, Any]]:
+    def stream_export(self, name: str) -> Iterator[dict[str, Any]]:
         """Yields the records of `/internal-api/ai/exports/{name}`, one NDJSON line each.
 
-        A dropped connection mid-stream raises: an export is all or nothing, the caller starts it again.
+        All or nothing: MSP ends a failed export with the line `#export-failed` (ExportFailed); a dropped connection or
+        a cut-off last line raises too. A PHP fatal error can end the stream without that line - the caller checks the
+        record count is plausible (docs/architecture.md "Exports"). Exports take no query parameters (MSP answers 400).
         """
         attempt = 0
         while True:
-            with self._http.stream(
-                "GET", f"/internal-api/ai/exports/{name}", params=params, headers=self._headers()
-            ) as response:
+            with self._http.stream("GET", f"/internal-api/ai/exports/{name}", headers=self._headers()) as response:
                 if response.status_code >= 400:
                     response.read()
                     if self._retryable(attempt, response):
                         attempt += 1
                         continue
                     self._raise_for(response)
-                for line in response.iter_lines():
-                    if line.strip():
+                try:
+                    for line in response.iter_lines():
+                        if not line.strip():
+                            continue
+                        if line.strip() == EXPORT_FAILED_LINE:
+                            raise ExportFailed(f"MSP reported the export {name!r} as failed")
                         yield json.loads(line)
+                except (httpx.TransportError, json.JSONDecodeError) as e:
+                    raise ExportFailed(f"the export {name!r} broke off: {e}") from e
                 return
 
     def post_results(self, name: str, records: list[dict[str, Any]]) -> Any:
