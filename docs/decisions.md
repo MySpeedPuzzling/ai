@@ -48,3 +48,12 @@ Direct calls on a dedicated `internal: true` network (not an internal Traefik en
 CrowdSec), retries + all-or-nothing exports + idempotent intake for blue-green deploys, a token of its own scoped to
 `/internal-api/ai/*`, per-run Prometheus results through the textfile collector plus alerts, proxied-looking headers.
 Details in `architecture.md` "Network and service-to-service practice".
+
+## D9 - What training sees (Jan, 2026-12-11)
+- **Private players are included** in training. Whatever a model computes for them is shown back only under MSP's
+  private-profile rules.
+- **Blocklists are not applied in exports** (an export has no viewer); MSP filters blocked players wherever a result
+  names another player (swap matches, "players like you").
+- **Unapproved puzzles are included** - real puzzles people own and solve, only not yet reviewed.
+- Before any feature shows model results to players, the privacy policy mentions that activity data is used for
+  recommendations.
