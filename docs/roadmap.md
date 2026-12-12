@@ -30,8 +30,8 @@ the big-picture page links from there). P = preparation.
 ### B - capture what MSP does not record today (no visible change)
 | Id | What | Tracker | Status |
 |---|---|---|---|
-| B1 | Push opens per notification kind | AI-93 | planned |
-| B2 | Listing date + asking price copied onto a sale | AI-92 | planned |
+| B1 | Push opens per notification kind (`sent_push`, export `pushes`) | AI-93 | **done** 2026-12-12 (MSP #792) |
+| B2 | Listing date + condition copied onto a sale (the sale's price already is the asking price) | AI-92 | **done** 2026-12-12 (MSP #793) |
 | B3 | Stopwatch session ↔ result link (touches the add-result save path: extra browser walk) | AI-91 | planned |
 | B4 | Search-query log: text, locale, surface, result count; **no player id**, 90 days | AI-12 | **done** 2026-12-12 (MSP #772, prune 03:29): ~6.4k rows/day, 92 % signed in, 12 % no result |
 
@@ -44,7 +44,7 @@ the big-picture page links from there). P = preparation.
 | C4 | Moderation rule vs final decisions | AI-63 | 98 % approved, decided in a median 5 hours; the simple rule = the majority (98.9 %) - little for triage to win |
 
 ### D - shadow jobs (computed, measured, shown nowhere)
-D1 taste v0 (implicit signals) · D2 two-way swap matches · D3 notification-open model · D4 moderation triage ·
+D1 taste v0 (**done** 2026-12-12: ALS + recent popularity, recall@20 0.100 vs 0.071, nightly 07:40, picks on the volume only) · D2 two-way swap matches · D3 notification-open model · D4 moderation triage ·
 D5 taste v1 with picture vectors · D6 catalogue-autopilot candidates as a report (no proposals filed).
 
 ### E - groundwork for the heavier features

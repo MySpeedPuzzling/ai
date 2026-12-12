@@ -96,3 +96,16 @@
   rejected, median 2.6 days. Time verification: 197 decisions, median 60 days from detection.
   **Conclusion: AI-63 triage has little to win** - moderators already decide fast and nearly always approve; better
   spent on catching the few bad piece counts. Proposed: deprioritise D4.
+
+## 2026-12-12 - taste v0 in shadow, push opens, sale facts
+
+- **Taste v0** (`msp-ai taste`, nightly 07:40 after `baselines` 07:35): on the C1 split
+  popularity (30 days) recall@20 0.071 · ALS 0.076 · item-kNN cosine 0.067 · BM25 0.040 ·
+  **ALS + recent popularity 0.100** (hit@20 0.446 vs 0.358, ×1.40). The ALS settings and the blend weight were picked
+  on this same split (a small grid: factors 32-128, alpha 5-40, weight 0.3-1.0) - optimistic by construction; the next
+  snapshot's fresh 60 days are the real test. Shadow picks: top 50 for 7,095 players, 2.4 MB, on the volume only.
+  Image needed `libgomp1` for `implicit`.
+- MSP #792 (push opens: `sent_push`, export `pushes`) and #793 (a sale keeps the listing's date and condition) live;
+  `snapshot` now pulls ten exports. Reports and shadow outputs follow the snapshot retention.
+- Prediction model v9: what this repository can add is in MSP `docs/features/insights/ai-opportunities/07-prediction-v9.md`
+  (O1 `predictions` export + residual lab first).
