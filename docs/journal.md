@@ -119,3 +119,14 @@
 and days since the last one. Reading: first tries are at the limit of stored information (only new information can
 help: picture ambiguity, personalised picture vector, stopwatch data); repeats have terms left for v9. 109 s, 34 MB,
 in `mspai.slice`. Also measured: projecting a player's own improvement trend does not help the next solve.
+
+## 2026-12-12 - first tries measured hard
+
+Walk-forward residual lab (cuts 09-01 / 10-01 / 11-01): repeats −5.0 / −5.4 / −6.1 %, first tries +0.2 / +0.2 / +0.3 %.
+Trained on the last 150 days only, first tries −0.8 / −1.0 % (the error pattern drifts → recency weighting). Adding the
+as-of residuals of earlier solvers, low-rank "players like you" residual factors, or 49 piece-level picture measures
+(piece_scale / traits / segmentation / crop_trust, extracted puzzle-level to a scratch file on lily, no player data):
+no stable gain. Picture-only difficulty: estimate 1.3.0 (out of fold) MAE 0.0830 / 0.0715 (≥ 5 / ≥ 15 solves,
+Spearman 0.79 / 0.81); a GBM adding brand, size, factors and the 49 measures 0.0834 / 0.0731. Conclusion: v8 + the
+estimate use our data nearly to its limit for first tries; realistic v9 = repeats −5-6 %, first tries ~−1 %.
+Details: MSP docs/features/insights/ai-opportunities/09-out-of-the-box.md §4c.
