@@ -130,3 +130,12 @@ no stable gain. Picture-only difficulty: estimate 1.3.0 (out of fold) MAE 0.0830
 Spearman 0.79 / 0.81); a GBM adding brand, size, factors and the 49 measures 0.0834 / 0.0731. Conclusion: v8 + the
 estimate use our data nearly to its limit for first tries; realistic v9 = repeats −5-6 %, first tries ~−1 %.
 Details: MSP docs/features/insights/ai-opportunities/09-out-of-the-box.md §4c.
+
+## 2026-12-12 - v9 started, scoreboard live
+
+- Jan: "go and deliver it fully" + "start measuring v7 vs v8 vs v9". Explicit repeat terms prototyped first (Huber
+  ridge on the residual lab data): repeats −2.4 / −2.3 / −2.6 % (cuts 09/10/11), first tries −0.2 %: v9 = v8 + a
+  repeat correction, built in MSP as candidate version 9 (side by side, not shown) - PR in progress.
+- `msp-ai scoreboard` (nightly 07:50, 71 s): first run - paired candidate v7 vs v8 on the same repeats: 7 d −13.1 %
+  (1,644), 30 d −11.6 % (8,541), 90 d −12.5 % (27,784). Pairs/teams 90 d: group v2 MAE 0.151 vs v1 0.166, windows
+  50.3 / 80.3 %. Live v8 rows so far: 75 (flipped today).
