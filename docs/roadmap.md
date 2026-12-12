@@ -35,13 +35,13 @@ the big-picture page links from there). P = preparation.
 | B3 | Stopwatch session ↔ result link (touches the add-result save path: extra browser walk) | AI-91 | planned |
 | B4 | Search-query log: text, locale, surface, result count; **no player id**, 90 days | AI-12 | **done** 2026-12-12 (MSP #772, prune 03:29): ~6.4k rows/day, 92 % signed in, 12 % no result |
 
-### C - baselines and evaluation sets
-| Id | What | Bar for |
-|---|---|---|
-| C1 | Held-out taste set (last months of shelf adds, wishes, re-solves) | taste models vs popularity |
-| C2 | Swap-opportunity census over public collections, by country | AI-70 |
-| C3 | Notification open-rate baselines (kind, hour, activity) | AI-62 |
-| C4 | Today's moderation queue order vs final decisions | AI-63 |
+### C - baselines and evaluation sets (**done** 2026-12-12, `msp-ai baselines`, numbers in the journal)
+| Id | What | Bar for | Result in one line |
+|---|---|---|---|
+| C1 | Taste time split: 60 days held out after the cutoff, 3,255 players | taste models | popularity (last 30 days) recall@20 0.072, hit@20 0.36; random 0.001 |
+| C2 | Two-way swap census | AI-70 | 10,420 pairs among 330 players on shelves; 14 on swap listings |
+| C3 | Notification read rates | AI-62 | "read" is not "opened": follow notifications read after a median 12 days, heavy recipients read more - needs B1 |
+| C4 | Moderation rule vs final decisions | AI-63 | 98 % approved, decided in a median 5 hours; the simple rule = the majority (98.9 %) - little for triage to win |
 
 ### D - shadow jobs (computed, measured, shown nowhere)
 D1 taste v0 (implicit signals) · D2 two-way swap matches · D3 notification-open model · D4 moderation triage ·

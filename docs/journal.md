@@ -68,3 +68,31 @@
   | notifications | 1,777,332 | 9.3 | 1,752,004 are "a followed puzzler added a time" |
 
 - `snapshot` now pulls all nine exports.
+
+## 2026-12-12 - baselines (phase C)
+
+`msp-ai baselines` on the snapshot of 2026-12-12: 14 s, 33 MB of memory. Aggregates only; the report stays on the volume.
+
+- **C1 taste** (cutoff 2026-10-13, 60 days held out; 3,255 players who knew ≥ 3 puzzles and touched a new one;
+  60,594 test pairs; median 55 known, 8 new):
+
+  | Baseline | hit@20 | recall@20 | nDCG@20 |
+  |---|---|---|---|
+  | popularity, all time | 0.349 | 0.067 | 0.055 |
+  | popularity, last 30 days | 0.360 | 0.072 | 0.060 |
+  | random | 0.008 | 0.001 | 0.001 |
+
+  The bar for taste v0: beat recall@20 0.072 on this split.
+- **C2 swaps**: 2,596 players own something, only 464 keep a wishlist. 10,420 two-way pairs among 330 players on
+  shelves; 82 players offer swaps on the marketplace and only 14 pairs work there. The matchmaker's real limit is
+  willingness (AI-90) and wishlists, not matching.
+- **C3 notifications** (window 2026-09-13…12-05, 1.02 M sent, 68 % read): "a followed puzzler added a time" is 98 % of
+  them, read after a median **294 hours** - read in bulk, not opened. Players with 1,000+ notifications read 83 %, those
+  with under 100 read 40 %. Direct ones (lent to you, change approved) are read 90-99 % within hours. A notification
+  model needs real opens (B1) before it can learn anything; "read" alone would teach it "heavy users mark all read".
+- **C4 moderation**: change requests 7,267 approved, 108 rejected, 47 outdated, median 0.2 days to decide; internal API
+  ones are always approved; piece counts are the least approved field (82 %). The rule (majority per source + fields)
+  scores 98.85 % = the majority baseline, catching 2 of 17 rejections in the test months. Merges: 1,746 approved, 72
+  rejected, median 2.6 days. Time verification: 197 decisions, median 60 days from detection.
+  **Conclusion: AI-63 triage has little to win** - moderators already decide fast and nearly always approve; better
+  spent on catching the few bad piece counts. Proposed: deprioritise D4.
