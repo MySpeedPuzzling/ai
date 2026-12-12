@@ -35,3 +35,21 @@
   11 s in all, including the container start. Nightly at 07:20 Prague through `lily-cron-run` (metric + alert on failure).
 - Lessons: the deploy executor is sandboxed (`ProtectSystem=full`) - host files such as the slice go through the
   reconciler's class-C rows; `docker compose run` without `</dev/null` swallows the rest of a script fed on stdin.
+
+## 2026-12-12 - plan A-E, snapshots live
+
+- Jan: data gathering and preparation first, nothing players see changes. P4 (log of what players were shown and
+  picked) declined; the search-query log kept because it is nearly free (D10, measured: under 8k rows a day).
+- `snapshot` replaces `export-check` on lily (07:20 Prague). First production run, by hand:
+
+  | Export | Records | gzip MB | Seconds |
+  |---|---|---|---|
+  | solves | 704,595 | 37.2 | 15.8 |
+  | shelf | 118,322 | 3.1 | 1.4 |
+  | wishes | 10,977 | 0.3 | 0.2 |
+  | lends | 7,876 | 0.4 | 0.2 |
+
+  18.6 s with the container start, 39 MB on the volume; 26 kept snapshots ≈ 1 GB. (The run happened at 03:27
+  Prague, inside the backup window - 18 s of light reads; the cron itself stays at 07:20.)
+- In progress in MSP: the search-query log (B4) and the exports `market`, `catalogue`, `decisions`, `notifications`
+  (A1-A4); `EXPORTS` here grows when they are live.

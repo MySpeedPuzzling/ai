@@ -24,8 +24,8 @@ the big-picture page links from there). P = preparation.
 | A2 | `catalogue` export: puzzle facts (pieces, brand, tags, analyzer results) by puzzle id | every model | planned |
 | A3 | `decisions` export: time-verification verdicts, merge + change-request decisions | AI-63 | planned |
 | A4 | `notifications` export: kind, sent, read | AI-62 | planned |
-| A5 | Nightly snapshots on the artifacts volume (compressed columnar, 14 daily + 12 monthly, never in git) | training on a stable copy | planned |
-| A6 | Data-quality report on top of `export-check` (distributions, empty columns) | catches export bugs | planned |
+| A5 | Nightly snapshots on the artifacts volume (gzip NDJSON + manifest, 14 daily + 12 monthly, never in git) | training on a stable copy | **done** 2026-12-12: 18 s, 39 MB a snapshot |
+| A6 | Data checks in every snapshot (count drop, vanished field, stale solves fail; null-rate jumps warn) | catches export bugs | **done** 2026-12-12 |
 
 ### B - capture what MSP does not record today (no visible change)
 | Id | What | Tracker | Status |
