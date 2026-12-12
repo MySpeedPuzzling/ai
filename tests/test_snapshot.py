@@ -94,3 +94,24 @@ def test_retention_keeps_recent_days_and_the_first_of_each_month():
     names = [f"2026-{m:02d}-{d:02d}" for m in range(1, 13) for d in (1, 15, 28)]
     keep = snapshot.to_keep(names, keep_daily=3, keep_monthly=2)
     assert keep == {"2026-12-28", "2026-12-15", "2026-12-01", "2026-11-01"}
+
+
+def test_prune_keeps_reports_and_shadow_in_step(tmp_path):
+    root = tmp_path / "snapshots"
+    for name in ("2026-11-01", "2026-11-02", "2026-11-03"):
+        (root / name).mkdir(parents=True)
+        (root / name / "manifest.json").write_text("{}")
+        for sibling in ("reports", "shadow"):
+            (tmp_path / sibling / name).mkdir(parents=True, exist_ok=True)
+    (tmp_path / "reports" / "notes").mkdir()
+
+    snapshot.KEEP_DAILY, before = 1, snapshot.KEEP_DAILY
+    try:
+        snapshot.prune(root)
+    finally:
+        snapshot.KEEP_DAILY = before
+
+    # newest daily + first of the month stay
+    assert sorted(p.name for p in root.iterdir()) == ["2026-11-01", "2026-11-03"]
+    assert sorted(p.name for p in (tmp_path / "shadow").iterdir()) == ["2026-11-01", "2026-11-03"]
+    assert sorted(p.name for p in (tmp_path / "reports").iterdir()) == ["2026-11-01", "2026-11-03", "notes"]

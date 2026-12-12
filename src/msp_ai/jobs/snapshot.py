@@ -176,7 +176,7 @@ def to_keep(names: list[str], keep_daily: int = KEEP_DAILY, keep_monthly: int = 
 
 def prune(root: Path) -> list[str]:
     snapshots = _snapshots(root)
-    keep = to_keep([p.name for p in snapshots])
+    keep = to_keep([p.name for p in snapshots], KEEP_DAILY, KEEP_MONTHLY)
     removed = []
     for path in snapshots:
         if path.name not in keep:
@@ -184,7 +184,21 @@ def prune(root: Path) -> list[str]:
             removed.append(path.name)
     for leftover in root.glob("*.partial"):
         shutil.rmtree(leftover, ignore_errors=True)
+    # Reports and shadow outputs are named after their snapshot and follow its retention
+    for sibling in ("reports", "shadow"):
+        folder = root.parent / sibling
+        for path in folder.iterdir() if folder.exists() else []:
+            if path.is_dir() and path.name not in keep and _is_date(path.name):
+                shutil.rmtree(path)
     return removed
+
+
+def _is_date(name: str) -> bool:
+    try:
+        date.fromisoformat(name)
+    except ValueError:
+        return False
+    return True
 
 
 def run(
