@@ -35,11 +35,15 @@ def test_taste_fits_measures_and_writes_shadow_picks(tmp_path):
     report = taste.run(latest(tmp_path / "snapshots"), tmp_path)
 
     assert report["testPlayers"] > 0
-    assert set(report["results"]) == {"popularity_last_30_days", "itemknn_cosine", "itemknn_bm25", "als_64"}
+    assert set(report["results"]) == {"popularity_last_30_days", "als", "als_plus_recent"}
     assert report["results"][report["best"]]["recall@20"] >= 0
     with gzip.open(tmp_path / "shadow" / "2026-12-12" / "taste.ndjson.gz", "rt") as f:
         picks = [json.loads(line) for line in f]
     assert len(picks) == report["shadowPlayers"] == 60
-    group_a = next(p for p in picks if p["playerId"] == "p1")
-    assert all(pid.startswith("a") for pid in group_a["puzzleIds"][:1])
+    touched: dict[str, set[str]] = {}
+    for r in solves:
+        touched.setdefault(r["playerId"], set()).add(r["puzzleId"])
+    for pick in picks:
+        assert pick["puzzleIds"], pick["playerId"]
+        assert not touched[pick["playerId"]] & set(pick["puzzleIds"])  # never something already touched
     assert (tmp_path / "reports" / "2026-12-12" / "taste.json").exists()
