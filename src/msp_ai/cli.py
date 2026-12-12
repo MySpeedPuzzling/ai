@@ -53,6 +53,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("snapshot", help="pull every export into a dated, compressed snapshot on the volume, with checks")
     sub.add_parser("baselines", help="measure the bars shadow models must beat on the newest snapshot (aggregates)")
     sub.add_parser("taste", help="taste model v0 in shadow mode: fit, measure against popularity, store shadow picks")
+    sub.add_parser("residual-lab", help="learn the shown model's residuals on a time split, report what would help")
     args = parser.parse_args(argv)
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
@@ -97,6 +98,19 @@ def main(argv: list[str] | None = None) -> int:
         from .snapshots import latest
 
         print(json.dumps(taste.run(latest(settings.home / "snapshots"), settings.home), indent=2))
+        return 0
+    if args.command == "residual-lab":
+        import json
+
+        from .jobs import residual_lab
+        from .snapshots import latest
+
+        api = _api(settings)
+        try:
+            report = residual_lab.run(api, latest(settings.home / "snapshots"), settings.home)
+        finally:
+            api.close()
+        print(json.dumps(report, indent=2))
         return 0
     return 2
 

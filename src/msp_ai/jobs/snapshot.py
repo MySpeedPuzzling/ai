@@ -36,7 +36,18 @@ from ..api import InternalApi
 
 log = logging.getLogger(__name__)
 
-EXPORTS = ("solves", "shelf", "wishes", "lends", "searches", "market", "catalogue", "decisions", "notifications", "pushes")
+EXPORTS = (
+    "solves",
+    "shelf",
+    "wishes",
+    "lends",
+    "searches",
+    "market",
+    "catalogue",
+    "decisions",
+    "notifications",
+    "pushes",
+)
 MAX_DROP = 0.2
 NULL_JUMP = 0.2
 KEEP_DAILY = 14
