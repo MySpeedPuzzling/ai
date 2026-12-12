@@ -109,3 +109,13 @@
   `snapshot` now pulls ten exports. Reports and shadow outputs follow the snapshot retention.
 - Prediction model v9: what this repository can add is in MSP `docs/features/insights/ai-opportunities/07-prediction-v9.md`
   (O1 `predictions` export + residual lab first).
+
+## 2026-12-12 - residual lab (can a small model beat v8?)
+
+`msp-ai residual-lab`: LightGBM (Huber) on the residuals of the current model's stored predictions (MSP export
+`predictions`, #800: 3.66 M rows read, 481,323 solo times kept), 25 as-of features, fitted before 2026-09-01, measured on
+90,187 later times. v8 0.0831 → 0.0816 overall; **first tries 0.0876 → 0.0881 (no gain)**; **repeats 0.0776 → 0.0737
+(−5 %)**. Top features: v8's window bucket, brand, prior, predicted time, difficulty, player volume, earlier attempts
+and days since the last one. Reading: first tries are at the limit of stored information (only new information can
+help: picture ambiguity, personalised picture vector, stopwatch data); repeats have terms left for v9. 109 s, 34 MB,
+in `mspai.slice`. Also measured: projecting a player's own improvement trend does not help the next solve.
