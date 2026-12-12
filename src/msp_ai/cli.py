@@ -54,6 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("baselines", help="measure the bars shadow models must beat on the newest snapshot (aggregates)")
     sub.add_parser("taste", help="taste model v0 in shadow mode: fit, measure against popularity, store shadow picks")
     sub.add_parser("residual-lab", help="learn the shown model's residuals on a time split, report what would help")
+    sub.add_parser("scoreboard", help="score every prediction model on recent real results (v8 vs v9 …), aggregates")
     args = parser.parse_args(argv)
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
@@ -111,6 +112,18 @@ def main(argv: list[str] | None = None) -> int:
         finally:
             api.close()
         print(json.dumps(report, indent=2))
+        return 0
+    if args.command == "scoreboard":
+        import json
+
+        from .jobs import scoreboard
+
+        api = _api(settings)
+        try:
+            report = scoreboard.run(api, settings.home)
+        finally:
+            api.close()
+        print(json.dumps(report["paired"], indent=2))
         return 0
     return 2
 
