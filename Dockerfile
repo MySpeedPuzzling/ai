@@ -12,6 +12,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_PROJECT_ENVIRONMENT=/app/.venv \
     MSP_AI_HOME=/data
 
+# libgomp1: OpenMP runtime of the `train` extra (implicit's wheels link it, the slim image lacks it)
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --locked --no-dev --extra train --no-install-project
