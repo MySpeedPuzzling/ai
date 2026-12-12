@@ -53,3 +53,18 @@
   Prague, inside the backup window - 18 s of light reads; the cron itself stays at 07:20.)
 - In progress in MSP: the search-query log (B4) and the exports `market`, `catalogue`, `decisions`, `notifications`
   (A1-A4); `EXPORTS` here grows when they are live.
+
+## 2026-12-12 - five more exports, search log live
+
+- MSP #772 (search-query log) and #789 (`market`, `catalogue`, `decisions`, `notifications`) merged and deployed.
+- First pull of the new exports on production (counts only):
+
+  | Export | Records | Seconds | Notes |
+  |---|---|---|---|
+  | searches | 1,381 | 0.0 | first 5.2 h: site 1,271, puzzle 110; ~6.4k/day; 92 % signed in; 12 % found nothing |
+  | market | 4,070 | 0.1 | 2,358 sales, 1,712 current listings (a sold listing is deleted - no listing history) |
+  | catalogue | 49,763 | 0.7 | |
+  | decisions | 9,434 | 0.2 | 7,416 change requests, 1,821 merges, 197 time verifications |
+  | notifications | 1,777,332 | 9.3 | 1,752,004 are "a followed puzzler added a time" |
+
+- `snapshot` now pulls all nine exports.

@@ -20,10 +20,10 @@ the big-picture page links from there). P = preparation.
 ### A - more data out of MSP (read-only exports, same scoped token)
 | Id | What | Feeds | Status |
 |---|---|---|---|
-| A1 | `market` export: listings, sales, swaps, lend history | AI-70, AI-72 | planned |
-| A2 | `catalogue` export: puzzle facts (pieces, brand, tags, analyzer results) by puzzle id | every model | planned |
-| A3 | `decisions` export: time-verification verdicts, merge + change-request decisions | AI-63 | planned |
-| A4 | `notifications` export: kind, sent, read | AI-62 | planned |
+| A1 | `market` export: current listings + completed sales/swaps (lends stay in `lends`) | AI-70, AI-72 | **done** 2026-12-12 (MSP #789): 4,070 records |
+| A2 | `catalogue` export: pieces, brand, approval, EAN yes/no, tags, artists, difficulty (picture tags not yet) | every model | **done** 2026-12-12 (MSP #789): 49,763 puzzles |
+| A3 | `decisions` export: time-verification verdicts, merge + change-request decisions (field names only) | AI-63 | **done** 2026-12-12 (MSP #789): 7,416 change, 1,821 merge, 197 time |
+| A4 | `notifications` export: type, recipient, created, read (read follow notifications pruned after 90 days) | AI-62 | **done** 2026-12-12 (MSP #789): 1,777,332, 9.3 s |
 | A5 | Nightly snapshots on the artifacts volume (gzip NDJSON + manifest, 14 daily + 12 monthly, never in git) | training on a stable copy | **done** 2026-12-12: 18 s, 39 MB a snapshot |
 | A6 | Data checks in every snapshot (count drop, vanished field, stale solves fail; null-rate jumps warn) | catches export bugs | **done** 2026-12-12 |
 
@@ -33,7 +33,7 @@ the big-picture page links from there). P = preparation.
 | B1 | Push opens per notification kind | AI-93 | planned |
 | B2 | Listing date + asking price copied onto a sale | AI-92 | planned |
 | B3 | Stopwatch session ↔ result link (touches the add-result save path: extra browser walk) | AI-91 | planned |
-| B4 | Search-query log: text, locale, surface, result count; **no player id**, 90 days | AI-12 | **implement** (Jan 2026-12-11; ~8k rows/day measured, D10) |
+| B4 | Search-query log: text, locale, surface, result count; **no player id**, 90 days | AI-12 | **done** 2026-12-12 (MSP #772, prune 03:29): ~6.4k rows/day, 92 % signed in, 12 % no result |
 
 ### C - baselines and evaluation sets
 | Id | What | Bar for |

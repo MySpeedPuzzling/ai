@@ -34,7 +34,7 @@ COUNTS = {"solves": 5, "shelf": 3, "wishes": 2, "lends": 1}
 
 
 def test_writes_every_export_and_a_manifest(tmp_path):
-    manifest = snapshot.run(_api(COUNTS), tmp_path, now=NOW)
+    manifest = snapshot.run(_api(COUNTS), tmp_path, exports=tuple(COUNTS), now=NOW)
 
     folder = tmp_path / "2026-12-12"
     assert sorted(p.name for p in folder.iterdir()) == [
@@ -53,23 +53,23 @@ def test_writes_every_export_and_a_manifest(tmp_path):
 
 
 def test_a_big_drop_fails_and_leaves_nothing_behind(tmp_path):
-    snapshot.run(_api({**COUNTS, "solves": 100}), tmp_path, now=NOW.replace(day=11))
+    snapshot.run(_api({**COUNTS, "solves": 100}), tmp_path, exports=tuple(COUNTS), now=NOW.replace(day=11))
 
     with pytest.raises(snapshot.SnapshotFailed, match="solves: 70 records, 100 last time"):
-        snapshot.run(_api({**COUNTS, "solves": 70}), tmp_path, now=NOW)
+        snapshot.run(_api({**COUNTS, "solves": 70}), tmp_path, exports=tuple(COUNTS), now=NOW)
     assert sorted(p.name for p in tmp_path.iterdir()) == ["2026-12-11"]
 
 
 def test_a_field_that_disappears_fails(tmp_path):
-    snapshot.run(_api(COUNTS), tmp_path, now=NOW.replace(day=11))
+    snapshot.run(_api(COUNTS), tmp_path, exports=tuple(COUNTS), now=NOW.replace(day=11))
 
     with pytest.raises(snapshot.SnapshotFailed, match="'puzzleId' was in every record"):
-        snapshot.run(_api(COUNTS, drop_field=True), tmp_path, now=NOW)
+        snapshot.run(_api(COUNTS, drop_field=True), tmp_path, exports=tuple(COUNTS), now=NOW)
 
 
 def test_stale_solves_fail(tmp_path):
     with pytest.raises(snapshot.SnapshotFailed, match="older than 2 days"):
-        snapshot.run(_api(COUNTS, solved_at="2026-12-01T00:00:00Z"), tmp_path, now=NOW)
+        snapshot.run(_api(COUNTS, solved_at="2026-12-01T00:00:00Z"), tmp_path, exports=tuple(COUNTS), now=NOW)
 
 
 def test_a_broken_stream_fails_and_leaves_nothing_behind(tmp_path):
@@ -78,7 +78,7 @@ def test_a_broken_stream_fails_and_leaves_nothing_behind(tmp_path):
 
     api = InternalApi("http://web", token=lambda: "t", transport=httpx.MockTransport(handler), sleep=lambda _s: None)
     with pytest.raises(Exception, match="failed"):
-        snapshot.run(api, tmp_path, now=NOW)
+        snapshot.run(api, tmp_path, exports=tuple(COUNTS), now=NOW)
     assert list(tmp_path.iterdir()) == []
 
 
