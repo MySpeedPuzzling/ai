@@ -14,9 +14,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
-RUN uv sync --locked --no-dev --no-install-project
+RUN uv sync --locked --no-dev --extra train --no-install-project
 COPY src ./src
-RUN uv sync --locked --no-dev \
+RUN uv sync --locked --no-dev --extra train \
     && rm /usr/local/bin/uv \
     && useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin msp-ai \
     && mkdir -p /data && chown msp-ai /data

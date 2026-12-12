@@ -23,6 +23,8 @@ import math
 import random
 import statistics
 from collections import Counter, defaultdict
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -88,12 +90,23 @@ def _metrics(top: list[str], relevant: set[str], k: int) -> tuple[float, float, 
     return hit, recall, dcg / ideal if ideal else 0.0
 
 
-def taste(snapshot: Snapshot, seed: int = 7) -> dict[str, Any]:
+@dataclass
+class TasteSplit:
+    """The C1 time split: what each player touched up to `cutoff` (known) and first touched after it (test)."""
+
+    cutoff: str
+    first: dict[str, dict[str, str]]
+    known: dict[str, set[str]]
+    test: dict[str, set[str]]
+    all_time: Counter[str]
+    recent: Counter[str]
+
+
+def taste_split(snapshot: Snapshot) -> TasteSplit:
     end = snapshot.created_at
     cutoff = end - timedelta(days=HOLDOUT_DAYS)
     cutoff_iso, recent_iso = _iso(cutoff), _iso(cutoff - timedelta(days=30))
     first = interactions(snapshot)
-
     all_time: Counter[str] = Counter()
     recent: Counter[str] = Counter()
     known: dict[str, set[str]] = {}
@@ -107,35 +120,40 @@ def taste(snapshot: Snapshot, seed: int = 7) -> dict[str, Any]:
                 recent[p] += 1
         if len(before) >= MIN_KNOWN and after:
             known[player], test[player] = before, after
+    return TasteSplit(cutoff_iso, first, known, test, all_time, recent)
 
-    catalogue = sorted({r["id"] for r in snapshot.records("catalogue")} if snapshot.has("catalogue") else all_time)
-    rng = random.Random(seed)  # noqa: S311 - a reproducible baseline, not security
-    rankings = {
-        "popularity_all_time": _ranking(dict(all_time)),
-        "popularity_last_30_days": _ranking(dict(recent)),
-    }
-    results: dict[str, dict[str, float]] = {}
-    for name, ranking in rankings.items():
-        sums = [0.0, 0.0, 0.0]
-        for player, relevant in test.items():
-            for i, v in enumerate(_metrics(_top_unseen(ranking, known[player], K), relevant, K)):
-                sums[i] += v
-        results[name] = _averaged(sums, len(test))
+
+def evaluate(split: TasteSplit, recommend: Callable[[str, set[str]], list[str]]) -> dict[str, float]:
+    """Average hit / recall / nDCG @K of `recommend(player, known) -> ranked unseen puzzles` over the test players."""
     sums = [0.0, 0.0, 0.0]
-    for player, relevant in test.items():
-        pool = rng.sample(catalogue, min(len(catalogue), K + len(known[player])))
-        for i, v in enumerate(_metrics(_top_unseen(pool, known[player], K), relevant, K)):
+    for player, relevant in split.test.items():
+        for i, v in enumerate(_metrics(recommend(player, split.known[player])[:K], relevant, K)):
             sums[i] += v
-    results["random"] = _averaged(sums, len(test))
+    return _averaged(sums, len(split.test))
 
+
+def taste(snapshot: Snapshot, seed: int = 7) -> dict[str, Any]:
+    split = taste_split(snapshot)
+    catalogue = sorted(
+        {r["id"] for r in snapshot.records("catalogue")} if snapshot.has("catalogue") else split.all_time
+    )
+    rng = random.Random(seed)  # noqa: S311 - a reproducible baseline, not security
+    results: dict[str, dict[str, float]] = {}
+    for name, counts in (("popularity_all_time", split.all_time), ("popularity_last_30_days", split.recent)):
+        ranking = _ranking(dict(counts))
+        results[name] = evaluate(split, lambda _p, known, r=ranking: _top_unseen(r, known, K))
+    results["random"] = evaluate(
+        split,
+        lambda _p, known: _top_unseen(rng.sample(catalogue, min(len(catalogue), K + len(known))), known, K),
+    )
     return {
-        "cutoff": cutoff_iso,
+        "cutoff": split.cutoff,
         "holdoutDays": HOLDOUT_DAYS,
         "k": K,
-        "players": len(test),
-        "testPairs": sum(len(v) for v in test.values()),
-        "medianKnown": statistics.median(len(v) for v in known.values()) if known else 0,
-        "medianNew": statistics.median(len(v) for v in test.values()) if test else 0,
+        "players": len(split.test),
+        "testPairs": sum(len(v) for v in split.test.values()),
+        "medianKnown": statistics.median(len(v) for v in split.known.values()) if split.known else 0,
+        "medianNew": statistics.median(len(v) for v in split.test.values()) if split.test else 0,
         "baselines": results,
     }
 

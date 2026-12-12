@@ -12,8 +12,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Added with the first job that needs them (docs/roadmap.md), each pinned exactly:
-# train = ["numpy==…", "scipy==…", "implicit==…", "lightgbm==…", "pyarrow==…"]
+# Each pinned exactly; added with the first job that needs them (docs/roadmap.md)
+train = [
+    "implicit==0.7.3",
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+]
 # encoder = ["onnxruntime==…", "tokenizers==…"]
 
 [dependency-groups]

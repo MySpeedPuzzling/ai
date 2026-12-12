@@ -52,6 +52,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("export-check", help="pull every export, count records, compare with the previous run")
     sub.add_parser("snapshot", help="pull every export into a dated, compressed snapshot on the volume, with checks")
     sub.add_parser("baselines", help="measure the bars shadow models must beat on the newest snapshot (aggregates)")
+    sub.add_parser("taste", help="taste model v0 in shadow mode: fit, measure against popularity, store shadow picks")
     args = parser.parse_args(argv)
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
@@ -88,6 +89,14 @@ def main(argv: list[str] | None = None) -> int:
 
         report = baselines.run(latest(settings.home / "snapshots"), settings.home / "reports")
         print(json.dumps(report, indent=2))
+        return 0
+    if args.command == "taste":
+        import json
+
+        from .jobs import taste
+        from .snapshots import latest
+
+        print(json.dumps(taste.run(latest(settings.home / "snapshots"), settings.home), indent=2))
         return 0
     return 2
 
