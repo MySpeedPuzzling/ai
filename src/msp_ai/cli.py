@@ -50,6 +50,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("check", help="show settings and whether the internal API token is available (never its value)")
     sub.add_parser("probe", help="unauthenticated request to an export: expects HTTP 401 (network path check)")
     sub.add_parser("export-check", help="pull every export, count records, compare with the previous run")
+    sub.add_parser("snapshot", help="pull every export into a dated, compressed snapshot on the volume, with checks")
     args = parser.parse_args(argv)
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
@@ -66,6 +67,15 @@ def main(argv: list[str] | None = None) -> int:
         api = _api(settings)
         try:
             export_check.run(api, settings.state_dir / "export-counts.json")
+        finally:
+            api.close()
+        return 0
+    if args.command == "snapshot":
+        from .jobs import snapshot
+
+        api = _api(settings)
+        try:
+            snapshot.run(api, settings.home / "snapshots")
         finally:
             api.close()
         return 0

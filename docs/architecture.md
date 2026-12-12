@@ -38,6 +38,18 @@ back to name search on any error. Nothing else is live for now.
 - First exports (P1, MSP PR #756): `solves`, `shelf`, `wishes`, `lends` - fields in MSP's `docs/features/internal-api.md`
   "AI exports". `market` later.
 
+## Snapshots (A5) and data checks (A6)
+
+- `msp-ai snapshot` (nightly on lily, replaces `export-check`) writes every export to
+  `<home>/snapshots/<date>/<name>.ndjson.gz` plus `manifest.json` (records, seconds, bytes, sha256, per-field presence
+  and null rate, newest timestamps). Models train on a snapshot, never on a live stream.
+- All or nothing: written into `<date>.partial/`, renamed only when every export arrived whole and passed the checks.
+- Checks against the previous manifest: a count drop over 20 % fails; a field that was in every record and now is not
+  fails; `solves` whose newest `solvedAt` is older than 2 days fails; a null rate rising by over 20 points and new
+  fields are logged as warnings. Refuses to start with less than 5 GB free.
+- Retention: 14 newest + the first of each of the last 12 months. Measured size per snapshot in the journal.
+- The data stays on the `msp-ai_artifacts` volume: never in git, never printed (the job logs counts only).
+
 ## Results (here → MSP)
 
 - `POST /internal-api/ai/results/{name}` with `{"records": [...]}`, in batches; every record names the model
