@@ -57,3 +57,11 @@ Details in `architecture.md` "Network and service-to-service practice".
 - **Unapproved puzzles are included** - real puzzles people own and solve, only not yet reviewed.
 - Before any feature shows model results to players, the privacy policy mentions that activity data is used for
   recommendations.
+
+## D10 - Search-query log, no impression log (Jan, 2026-12-11)
+- **No log of what players were shown and picked.** Shadow jobs are measured offline against what players did
+  afterwards (kept, re-solved, wished, lent); impression logging would cost more than it teaches at our size.
+- **Search queries are logged in MSP** because it is nearly free: measured 2026-12-11 (one full day of the access
+  log) 6,185 site-search requests with a query, 1,538 puzzle-search updates, 134 "load more" - under 8k rows a day,
+  one insert every ~10 s, a few tens of MB over 90 days. A row keeps the text, locale, surface and result count, never
+  a player id, session or IP; pruned after 90 days. Exported to this repository like the other exports.

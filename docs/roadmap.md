@@ -10,10 +10,52 @@ the big-picture page links from there). P = preparation.
 | P1 | Scoped AI token (+ peer-network check) and the first exports: `solves`, `shelf`, `wishes`, `lends` (`market` later) | MSP | done 2026-12-11 (MSP #756; token + CIDR still to set on lily, P3) |
 | P2 | `mspai.slice` (800 % / 24 GB, proven by a 16-thread burn), network `msp-ai` (internal), Infisical project `msp-ai`, scoped token + CIDR | lily.srv | done 2026-12-11 (lily.srv D120, journal) |
 | P3 | Image build in CI → GHCR, deploy on lily, nightly `export-check` (07:20 Prague) | here + lily.srv | done 2026-12-11 - first run: all 4 exports, 11 s |
-| P4 | Logging in MSP of what players were shown and picked (Picker, look-alikes, Home), search queries and clicks | MSP | proposed |
-| P5 | The data gaps: open to swaps, stopwatch ↔ result, listing date on sales, push opens, "didn't enjoy it", enjoyment ★ (AI-90…95) | MSP | proposed |
-| P6 | Evaluation sets: held-out "kept / re-solved" for taste, judged queries for search | here (code) + private storage (data) | proposed |
-| P7 | Move `tools/puzzle-vision` here | here + MSP | later |
+| P4 | ~~Logging what players were shown and picked~~ | - | **declined** 2026-12-11 (Jan): shadow jobs are measured against what players did later (kept, re-solved, wished, lent), no impression log needed. Only the search-query log survives, as B4 |
+| P5 | The data gaps (AI-90…95): the invisible ones are B1-B3; the visible ones wait for Jan | MSP | see below |
+| P6 | Evaluation sets = phase C | here | planned |
+| P7 | Move `tools/puzzle-vision` here = E3 | here + MSP | later |
+
+## Plan (Jan 2026-12-11: data gathering and preparation first, nothing players can see changes)
+
+### A - more data out of MSP (read-only exports, same scoped token)
+| Id | What | Feeds | Status |
+|---|---|---|---|
+| A1 | `market` export: listings, sales, swaps, lend history | AI-70, AI-72 | planned |
+| A2 | `catalogue` export: puzzle facts (pieces, brand, tags, analyzer results) by puzzle id | every model | planned |
+| A3 | `decisions` export: time-verification verdicts, merge + change-request decisions | AI-63 | planned |
+| A4 | `notifications` export: kind, sent, read | AI-62 | planned |
+| A5 | Nightly snapshots on the artifacts volume (compressed columnar, 14 daily + 12 monthly, never in git) | training on a stable copy | planned |
+| A6 | Data-quality report on top of `export-check` (distributions, empty columns) | catches export bugs | planned |
+
+### B - capture what MSP does not record today (no visible change)
+| Id | What | Tracker | Status |
+|---|---|---|---|
+| B1 | Push opens per notification kind | AI-93 | planned |
+| B2 | Listing date + asking price copied onto a sale | AI-92 | planned |
+| B3 | Stopwatch session ↔ result link (touches the add-result save path: extra browser walk) | AI-91 | planned |
+| B4 | Search-query log: text, locale, surface, result count; **no player id**, 90 days | AI-12 | **implement** (Jan 2026-12-11; ~8k rows/day measured, D10) |
+
+### C - baselines and evaluation sets
+| Id | What | Bar for |
+|---|---|---|
+| C1 | Held-out taste set (last months of shelf adds, wishes, re-solves) | taste models vs popularity |
+| C2 | Swap-opportunity census over public collections, by country | AI-70 |
+| C3 | Notification open-rate baselines (kind, hour, activity) | AI-62 |
+| C4 | Today's moderation queue order vs final decisions | AI-63 |
+
+### D - shadow jobs (computed, measured, shown nowhere)
+D1 taste v0 (implicit signals) · D2 two-way swap matches · D3 notification-open model · D4 moderation triage ·
+D5 taste v1 with picture vectors · D6 catalogue-autopilot candidates as a report (no proposals filed).
+
+### E - groundwork for the heavier features
+E1 a quantisation of the query encoder that keeps quality (benchmark only) · E2 multilingual caption vectors on the
+Mac, stored, unused · E3 move `tools/puzzle-vision` here · E4 checks PAT for `await_deploy` (Jan).
+
+### Waits for Jan (players would see it)
+AI-90 "open to swaps" switch · AI-94 "didn't enjoy it" · AI-95 enjoyment ★ on the add form · the privacy-policy line ·
+any surface showing a shadow result.
+
+Order: A1-A6 + B1-B2 + B4 → C1-C4 → D1-D4 → E1-E2 → D5-D6, E3.
 
 ## First jobs (shadow first: computed and measured, shown nowhere)
 | Job | Baseline | Tracker |
