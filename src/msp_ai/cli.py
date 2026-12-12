@@ -51,6 +51,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("probe", help="unauthenticated request to an export: expects HTTP 401 (network path check)")
     sub.add_parser("export-check", help="pull every export, count records, compare with the previous run")
     sub.add_parser("snapshot", help="pull every export into a dated, compressed snapshot on the volume, with checks")
+    sub.add_parser("baselines", help="measure the bars shadow models must beat on the newest snapshot (aggregates)")
     args = parser.parse_args(argv)
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
@@ -78,6 +79,15 @@ def main(argv: list[str] | None = None) -> int:
             snapshot.run(api, settings.home / "snapshots")
         finally:
             api.close()
+        return 0
+    if args.command == "baselines":
+        import json
+
+        from .jobs import baselines
+        from .snapshots import latest
+
+        report = baselines.run(latest(settings.home / "snapshots"), settings.home / "reports")
+        print(json.dumps(report, indent=2))
         return 0
     return 2
 
